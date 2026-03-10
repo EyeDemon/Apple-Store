@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iPhone 15 Plus - Chi Tiết Sản Phẩm</title>
+  <link rel="stylesheet" href="../../assets/css/product-detail.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+</head>
+<body>
+
+<div id="toast-container"></div>
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-header">
+    <h3><i class="fa-solid fa-cart-shopping"></i> Giỏ Hàng (<span id="cart-count">0</span>)</h3>
+    <button class="cart-close-btn" onclick="closeCart()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty"><i class="fa-solid fa-cart-shopping"></i><p>Giỏ hàng trống</p></div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total"><span>Tổng cộng:</span><strong id="cart-total-price">0 ₫</strong></div>
+    <button class="cart-checkout-btn"
+      onclick="if(Cart.getTotalCount()>0){location.href='../checkout.html'}else{showToast('Giỏ hàng trống!','info')}">
+      <i class="fa-solid fa-credit-card"></i> Thanh Toán
+    </button>
+    <button class="cart-clear-btn"
+      onclick="if(confirm('Xóa toàn bộ?')){localStorage.removeItem('iphone_cart');Cart.updateBadge();renderCartItems();}">
+      Xóa tất cả
+    </button>
+  </div>
+</div>
+<button id="back-to-top" title="Lên đầu trang"><i class="fa-solid fa-chevron-up"></i></button>
+
+<section>
+  <nav>
+    <div class="logo">
+      <img src="../../image/ui/logo.png" alt="Logo" onclick="location.href='../../index.html'">
+    </div>
+    <button class="hamburger" id="hamburger-btn" onclick="toggleMobileMenu()">
+      <span></span><span></span><span></span>
+    </button>
+    <ul id="nav-ul">
+      <li><a href="../../index.html#trangChu">Trang Chủ</a></li>
+      <li><a href="../../index.html#gioiThieu">Giới Thiệu</a></li>
+      <li><a href="../../index.html#dichVu">Dịch Vụ</a></li>
+      <li><a href="../../index.html#sanPham">Sản Phẩm</a></li>
+      <li><a href="../../index.html#tinTuc">Tin Tức</a></li>
+      <li><a href="../../index.html#lienHe">Liên Hệ</a></li>
+    </ul>
+    <div class="icon">
+      <span class="icon-wrapper" onclick="openCart()" title="Giỏ hàng">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="badge" id="cart-badge" style="display:none">0</span>
+      </span>
+    </div>
+  </nav>
+</section>
+
+<a href="../../index.html#sanPham" class="back-link">
+  <i class="fa-solid fa-arrow-left"></i> Quay lại sản phẩm
+</a>
+
+<div class="product-all">
+  <div class="product-images">
+    <div class="image-box">
+      <img src="../../image/products/iphone-15-plus_1_.png" alt="iPhone 15 Plus" id="main-img">
+    </div>
+    <div class="thumb-row">
+      <img src="../../image/products/iphone-15-plus_1_.png"     onclick="changeImg(this)" class="thumb active">
+      <img src="../../image/products/iphone-15-plus_1__1.png"   onclick="changeImg(this)" class="thumb">
+      <img src="../../image/products/iphone-15-plus-256gb_2.png" onclick="changeImg(this)" class="thumb">
+      <img src="../../image/products/iphone-15-plus-256gb_3.png" onclick="changeImg(this)" class="thumb">
+    </div>
+  </div>
+
+  <div class="product-info">
+    <h1>iPhone 15 Plus - Chính hãng VN/A</h1>
+
+    <div class="options">
+      <div class="option">
+        <label>Dung lượng:</label>
+        <button class="storage-btn active" data-storage="128GB" data-price="20990000" onclick="selectStorage(this)">128GB</button>
+        <button class="storage-btn" data-storage="256GB" data-price="22990000" onclick="selectStorage(this)">256GB</button>
+        <button class="storage-btn" data-storage="512GB" data-price="25990000" onclick="selectStorage(this)">512GB</button>
+      </div>
+    </div>
+
+    <div class="options">
+      <div class="option">
+        <label>Màu sắc:</label>
+        <button class="color-btn active" data-color="Đen"        style="background:#222"     onclick="selectColor(this)" title="Đen"></button>
+        <button class="color-btn"        data-color="Hồng"       style="background:#f8a4b8"  onclick="selectColor(this)" title="Hồng"></button>
+        <button class="color-btn"        data-color="Xanh dương" style="background:#6cb4e4"  onclick="selectColor(this)" title="Xanh dương"></button>
+        <button class="color-btn"        data-color="Vàng"       style="background:#e8c97e"  onclick="selectColor(this)" title="Vàng"></button>
+        <button class="color-btn"        data-color="Xanh lá"    style="background:#a8d5a2"  onclick="selectColor(this)" title="Xanh lá"></button>
+      </div>
+    </div>
+
+    <div class="price">
+      <div class="discounted-price" id="current-price">20.990.000₫</div>
+      <div class="original-price">24.990.000₫</div>
+      <span class="discount-badge">-16%</span>
+    </div>
+
+    <div class="promotions">
+      <h2>🎁 Khuyến mãi</h2>
+      <label>✔ Tặng ốp lưng chính hãng</label>
+      <label>✔ Trả góp 0% qua thẻ tín dụng</label>
+      <label>✔ Bảo hành 12 tháng chính hãng Apple</label>
+    </div>
+
+    <div class="student-discount">
+      <h2>🎓 Ưu đãi sinh viên</h2>
+      <p>Giảm thêm 500.000₫ khi xác nhận là sinh viên.</p>
+      <button onclick="showToast('Vui lòng chuẩn bị thẻ sinh viên để xác nhận!','info')">Xác nhận ngay</button>
+    </div>
+
+    <div class="action-buttons">
+      <button class="add-to-cart-btn" onclick="addToCart()"><i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ</button>
+      <button class="buy-now" onclick="buyNow()"><i class="fa-solid fa-bolt"></i> Mua ngay</button>
+      <button class="wishlist-btn" id="wishlist-btn" onclick="toggleWishlist()"><i class="fa-regular fa-heart"></i></button>
+    </div>
+
+    <div class="specifications">
+      <h2>Thông số kỹ thuật</h2>
+      <table>
+        <tr><td>Kích thước</td><td>160.8 x 78.1 x 7.8 mm</td></tr>
+        <tr><td>Trọng lượng</td><td>203g</td></tr>
+        <tr><td>Màn hình</td><td>6.7" OLED Super Retina XDR 60Hz</td></tr>
+        <tr><td>Chip xử lý</td><td>Apple A16 Bionic (4nm)</td></tr>
+        <tr><td>Camera sau</td><td>48MP + 12MP</td></tr>
+        <tr><td>Camera trước</td><td>12MP TrueDepth</td></tr>
+        <tr><td>Pin</td><td>4.383 mAh</td></tr>
+        <tr><td>Sạc</td><td>20W có dây / 15W MagSafe</td></tr>
+        <tr><td>Hệ điều hành</td><td>iOS 17 (nâng cấp iOS 18)</td></tr>
+        <tr><td>Kết nối</td><td>5G, Wi-Fi 6, Bluetooth 5.3, USB-C</td></tr>
+        <tr><td>Chống nước</td><td>IP68 (6m / 30 phút)</td></tr>
+        <tr><td>Vật liệu</td><td>Nhôm Aerospace + Ceramic Shield</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="recently-viewed-section" style="max-width:1100px;margin:0 auto;padding:0 20px 40px"></div>
+
+<script src="../../assets/js/cart.js"></script>
+<script>
+  const PRODUCT_ID   = 'iphone15plus';
+  const PRODUCT_NAME = 'iPhone 15 Plus';
+  const PRODUCT_IMG  = '../../image/products/iphone-15-plus_1_.png';
+  let selectedStorage = '128GB';
+  let selectedColor   = 'Đen';
+  let currentPrice    = 20990000;
+
+  function changeImg(thumb) {
+    document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+    thumb.classList.add('active');
+    document.getElementById('main-img').src = thumb.src;
+  }
+  function selectStorage(btn) {
+    document.querySelectorAll('.storage-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedStorage = btn.dataset.storage;
+    currentPrice    = parseInt(btn.dataset.price);
+    document.getElementById('current-price').textContent = currentPrice.toLocaleString('vi-VN') + '₫';
+  }
+  function selectColor(btn) {
+    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedColor = btn.dataset.color;
+  }
+  function addToCart() {
+    Cart.addItem({ id: PRODUCT_ID+'-'+selectedStorage+'-'+selectedColor, name: PRODUCT_NAME, price: currentPrice, image: PRODUCT_IMG, storage: selectedStorage, color: selectedColor });
+    showToast(`Đã thêm "${PRODUCT_NAME} ${selectedStorage}" vào giỏ!`, 'success');
+  }
+  function buyNow() { addToCart(); openCart(); }
+  function toggleWishlist() {
+    const btn   = document.getElementById('wishlist-btn');
+    const added = Wishlist.toggle({ id: PRODUCT_ID, name: PRODUCT_NAME, price: currentPrice, image: PRODUCT_IMG });
+    btn.innerHTML = added ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>';
+    btn.classList.toggle('active', added);
+    showToast(added ? 'Đã thêm vào yêu thích!' : 'Đã xóa khỏi yêu thích', added ? 'wishlist' : 'info');
+  }
+  function toggleMobileMenu() {
+    document.getElementById('nav-ul')?.classList.toggle('mobile-open');
+    document.getElementById('hamburger-btn')?.classList.toggle('active');
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    if (Wishlist.isInWishlist(PRODUCT_ID)) {
+      const btn = document.getElementById('wishlist-btn');
+      btn.innerHTML = '<i class="fa-solid fa-heart"></i>';
+      btn.classList.add('active');
+    }
+    RecentlyViewed.add({ id: PRODUCT_ID, name: PRODUCT_NAME, price: currentPrice, image: PRODUCT_IMG, url: window.location.href });
+    RecentlyViewed.render('recently-viewed-section');
+  });
+</script>
+</body>
+</html>

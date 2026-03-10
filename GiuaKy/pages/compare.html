@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>So Sánh Sản Phẩm - iPhone Store</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+    body { background:#f2f2f2; }
+
+    /* Toast */
+    #toast-container { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:10px; }
+    .toast { display:flex; align-items:center; gap:10px; background:#222; color:#fff; padding:12px 18px; border-radius:8px; transform:translateX(120%); opacity:0; transition:all .3s; font-size:14px; min-width:220px; }
+    .toast.show { transform:translateX(0); opacity:1; }
+    .toast-success { border-left:4px solid #4caf50; } .toast-success i { color:#4caf50; }
+    .toast-info    { border-left:4px solid #fac031; } .toast-info    i { color:#fac031; }
+    .toast-error   { border-left:4px solid #e53935; } .toast-error   i { color:#e53935; }
+
+    /* Nav */
+    nav { display:flex; align-items:center; justify-content:space-between; padding:0 24px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.08); position:sticky; top:0; z-index:100; }
+    nav .logo img { width:88px; margin:8px 0; cursor:pointer; }
+    nav .back-link { display:flex; align-items:center; gap:7px; padding:9px 18px; background:#fff8ec; border:1px solid #fac031; color:#c8890a; border-radius:8px; text-decoration:none; font-size:14px; font-weight:600; transition:all .2s; }
+    nav .back-link:hover { background:#fac031; color:#fff; }
+
+    /* Header */
+    .page-head { background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460); padding:40px 24px; text-align:center; }
+    .page-head h1 { font-size:30px; color:#fff; margin-bottom:8px; }
+    .page-head h1 i { color:#fac031; margin-right:10px; }
+    .page-head p { color:#888; font-size:15px; }
+
+    /* Container */
+    .cmp-wrap { max-width:1200px; margin:30px auto 70px; padding:0 20px; }
+
+    /* Empty */
+    .empty-state { text-align:center; padding:80px 20px; background:#fff; border-radius:14px; box-shadow:0 2px 14px rgba(0,0,0,.07); }
+    .empty-state i { font-size:64px; color:#ddd; display:block; margin-bottom:20px; }
+    .empty-state h2 { font-size:22px; color:#aaa; margin-bottom:10px; }
+    .empty-state p { font-size:15px; color:#bbb; margin-bottom:24px; }
+    .btn-back { display:inline-flex; align-items:center; gap:8px; padding:12px 26px; background:#fac031; color:#fff; text-decoration:none; border-radius:8px; font-weight:700; font-size:14px; transition:all .2s; }
+    .btn-back:hover { background:#e0a800; transform:translateY(-2px); }
+
+    /* Table */
+    .tbl-wrap { border-radius:14px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.08); overflow-x:auto; background:#fff; }
+    table { width:100%; border-collapse:collapse; min-width:560px; }
+
+    /* Product header row */
+    thead tr td { padding:22px 18px; text-align:center; border-bottom:2px solid #f0f0f0; vertical-align:top; background:#fff; }
+    thead tr td:first-child { background:#fafafa; border-right:2px solid #f0f0f0; font-size:13px; color:#888; font-weight:700; text-align:left; vertical-align:middle; }
+
+    .prod-col { display:flex; flex-direction:column; align-items:center; gap:9px; }
+    .prod-col img { width:110px; height:110px; object-fit:cover; border-radius:12px; border:1px solid #f0f0f0; }
+    .prod-col .pname { font-size:15px; font-weight:700; color:#222; }
+    .prod-col .p-old { font-size:12px; color:#bbb; text-decoration:line-through; }
+    .prod-col .pprice { font-size:18px; font-weight:800; color:#fac031; }
+    .prod-col .pacts { display:flex; gap:7px; flex-wrap:wrap; justify-content:center; margin-top:4px; }
+    .btn-add { padding:7px 13px; background:#fac031; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px; transition:background .2s; }
+    .btn-add:hover { background:#e0a800; }
+    .btn-rm { padding:7px 10px; background:#fff; color:#bbb; border:1px solid #eee; border-radius:6px; cursor:pointer; font-size:13px; transition:all .2s; }
+    .btn-rm:hover { color:#e53935; border-color:#e53935; }
+
+    /* Body rows */
+    tbody tr { border-bottom:1px solid #f0f0f0; transition:background .15s; }
+    tbody tr:hover { background:#fefef5; }
+    tbody td { padding:13px 18px; font-size:14px; text-align:center; color:#444; }
+    tbody td:first-child { background:#fafafa; border-right:2px solid #f0f0f0; font-weight:700; font-size:13px; color:#666; text-align:left; }
+
+    /* Section divider row */
+    .sec-row td { background:linear-gradient(135deg,#fac031,#f0a500) !important; color:#fff !important; font-weight:800 !important; font-size:13px !important; padding:9px 18px !important; border-right:none !important; text-align:left !important; }
+
+    /* Best value */
+    .best { color:#2e7d32; font-weight:700; }
+    .badge-best { display:inline-block; padding:1px 7px; background:#e8f5e9; color:#2e7d32; border-radius:4px; font-size:10px; font-weight:700; margin-left:4px; vertical-align:middle; }
+
+    /* Add slot */
+    .add-slot td { padding:20px; }
+    .add-slot-inner { display:inline-flex; flex-direction:column; align-items:center; gap:7px; padding:18px 26px; border:2px dashed #ddd; border-radius:12px; text-decoration:none; color:#bbb; transition:all .2s; }
+    .add-slot-inner:hover { border-color:#fac031; color:#fac031; background:#fff8ec; }
+    .add-slot-inner i { font-size:24px; }
+    .add-slot-inner span { font-size:13px; font-weight:600; }
+  </style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<nav>
+  <div class="logo">
+    <img src="../image/logo.png" alt="Logo"
+      onerror="this.style.display='none'"
+      onclick="location.href='../index.html'">
+  </div>
+  <a href="../index.html#sanPham" class="back-link">
+    <i class="fa-solid fa-arrow-left"></i> Quay lại sản phẩm
+  </a>
+</nav>
+
+<div class="page-head">
+  <h1><i class="fa-solid fa-code-compare"></i>So Sánh Sản Phẩm</h1>
+  <p>Đặt cạnh nhau để chọn iPhone phù hợp nhất với bạn</p>
+</div>
+
+<div class="cmp-wrap" id="cmp-wrap">
+  <div class="empty-state">
+    <i class="fa-solid fa-code-compare"></i>
+    <h2>Chưa có sản phẩm nào</h2>
+    <p>Hãy chọn ít nhất 2 sản phẩm từ trang chủ để bắt đầu so sánh</p>
+    <a href="../index.html#sanPham" class="btn-back">
+      <i class="fa-solid fa-arrow-left"></i> Xem sản phẩm
+    </a>
+  </div>
+</div>
+
+<script>
+  /* ─── Toast ─── */
+  function showToast(msg, type='info') {
+    const c=document.getElementById('toast-container');
+    const icons={success:'fa-check-circle',info:'fa-circle-info',error:'fa-circle-xmark'};
+    const t=document.createElement('div');
+    t.className=`toast toast-${type}`;
+    t.innerHTML=`<i class="fa-solid ${icons[type]||icons.info}"></i><span>${msg}</span>`;
+    c.appendChild(t);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+    setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),350);},3000);
+  }
+
+  /* ─── Products DB (sử dụng image/ relative từ page/) ─── */
+  const DB = {
+    iphone15promax: {
+      name:'iPhone 15 Pro Max', price:29490000, oldPrice:34990000,
+      image:'../image/iphone15procolor.png',
+      url:'products/chitietsp15prm.html',
+      specs:{
+        'Màn hình'     : '6.7" OLED ProMotion 120Hz',
+        'Chip'         : 'Apple A17 Pro (3nm)',
+        'RAM'          : '8 GB',
+        'Bộ nhớ'       : '256 GB / 512 GB / 1 TB',
+        'Camera sau'   : '48 MP + 12 MP + 12 MP (Tetraprism)',
+        'Camera trước' : '12 MP TrueDepth',
+        'Pin'          : '4.422 mAh',
+        'Sạc'          : '27W có dây / 15W MagSafe',
+        'Kết nối'      : '5G · Wi-Fi 6E · BT 5.3 · USB-C 3.0',
+        'Chống nước'   : 'IP68 (6m/30 phút)',
+        'Vật liệu'     : 'Titan Grade 5 + Ceramic Shield',
+        'Kích thước'   : '159.9 × 76.7 × 8.25 mm',
+        'Trọng lượng'  : '221 g',
+        'Hệ điều hành' : 'iOS 17 → iOS 18',
+      }
+    },
+    iphone15pro: {
+      name:'iPhone 15 Pro', price:24990000, oldPrice:28990000,
+      image:'../image/iphone15procolor.png',
+      url:'products/chitietsp15pro.html',
+      specs:{
+        'Màn hình'     : '6.1" OLED ProMotion 120Hz',
+        'Chip'         : 'Apple A17 Pro (3nm)',
+        'RAM'          : '8 GB',
+        'Bộ nhớ'       : '128 GB / 256 GB / 512 GB / 1 TB',
+        'Camera sau'   : '48 MP + 12 MP + 12 MP',
+        'Camera trước' : '12 MP TrueDepth',
+        'Pin'          : '3.274 mAh',
+        'Sạc'          : '27W có dây / 15W MagSafe',
+        'Kết nối'      : '5G · Wi-Fi 6E · BT 5.3 · USB-C 3.0',
+        'Chống nước'   : 'IP68 (6m/30 phút)',
+        'Vật liệu'     : 'Titan Grade 5 + Ceramic Shield',
+        'Kích thước'   : '146.6 × 70.6 × 8.25 mm',
+        'Trọng lượng'  : '187 g',
+        'Hệ điều hành' : 'iOS 17 → iOS 18',
+      }
+    },
+    iphone15plus: {
+      name:'iPhone 15 Plus', price:20990000, oldPrice:24990000,
+      image:'../image/iphone15pluscolor.jpg',
+      url:'products/chitietsp15plus.html',
+      specs:{
+        'Màn hình'     : '6.7" OLED Super Retina XDR 60Hz',
+        'Chip'         : 'Apple A16 Bionic (4nm)',
+        'RAM'          : '6 GB',
+        'Bộ nhớ'       : '128 GB / 256 GB / 512 GB',
+        'Camera sau'   : '48 MP + 12 MP',
+        'Camera trước' : '12 MP TrueDepth',
+        'Pin'          : '4.383 mAh',
+        'Sạc'          : '20W có dây / 15W MagSafe',
+        'Kết nối'      : '5G · Wi-Fi 6 · BT 5.3 · USB-C',
+        'Chống nước'   : 'IP68 (6m/30 phút)',
+        'Vật liệu'     : 'Nhôm Aerospace + Ceramic Shield',
+        'Kích thước'   : '160.8 × 78.1 × 7.8 mm',
+        'Trọng lượng'  : '203 g',
+        'Hệ điều hành' : 'iOS 17 → iOS 18',
+      }
+    },
+    iphone15: {
+      name:'iPhone 15', price:18990000, oldPrice:22990000,
+      image:'../image/iphone15color.jpg',
+      url:'products/chitietsp15.html',
+      specs:{
+        'Màn hình'     : '6.1" OLED Super Retina XDR 60Hz',
+        'Chip'         : 'Apple A16 Bionic (4nm)',
+        'RAM'          : '6 GB',
+        'Bộ nhớ'       : '128 GB / 256 GB / 512 GB',
+        'Camera sau'   : '48 MP + 12 MP',
+        'Camera trước' : '12 MP TrueDepth',
+        'Pin'          : '3.300 mAh',
+        'Sạc'          : '20W có dây / 15W MagSafe',
+        'Kết nối'      : '5G · Wi-Fi 6 · BT 5.3 · USB-C',
+        'Chống nước'   : 'IP68 (6m/30 phút)',
+        'Vật liệu'     : 'Nhôm Aerospace + Ceramic Shield',
+        'Kích thước'   : '146.6 × 70.6 × 7.8 mm',
+        'Trọng lượng'  : '171 g',
+        'Hệ điều hành' : 'iOS 17 → iOS 18',
+      }
+    }
+  };
+
+  /* ─── Groups ─── */
+  const GROUPS = [
+    { label:'🖥 Màn hình & Hiệu năng', keys:['Màn hình','Chip','RAM','Bộ nhớ'] },
+    { label:'📷 Camera',               keys:['Camera sau','Camera trước'] },
+    { label:'🔋 Pin & Sạc',            keys:['Pin','Sạc'] },
+    { label:'📶 Kết nối & Bảo vệ',     keys:['Kết nối','Chống nước'] },
+    { label:'📐 Thiết kế',             keys:['Vật liệu','Kích thước','Trọng lượng'] },
+    { label:'💻 Phần mềm',             keys:['Hệ điều hành'] },
+  ];
+
+  const BEST_HIGH = { 'RAM':true, 'Pin':true };
+  const BEST_LOW  = { 'Trọng lượng':true };
+
+  function parseNum(v) { return parseFloat(v.replace(/[^0-9.]/g,'')); }
+
+  /* ─── Add to cart ─── */
+  function addToCart(id) {
+    const p = DB[id]; if(!p) return;
+    try {
+      const items = JSON.parse(localStorage.getItem('iphone_cart'))||[];
+      const ex = items.find(i=>i.id===id);
+      if(ex) ex.qty=(ex.qty||1)+1;
+      else items.push({id, name:p.name, price:p.price, image:p.image, qty:1, storage:'128GB', color:''});
+      localStorage.setItem('iphone_cart', JSON.stringify(items));
+      showToast(`Đã thêm "${p.name}" vào giỏ!`,'success');
+    } catch {}
+  }
+
+  /* ─── Remove from compare ─── */
+  function removeFromCompare(id) {
+    try {
+      let items = JSON.parse(localStorage.getItem('iphone_compare'))||[];
+      items = items.filter(i=>i.id!==id);
+      localStorage.setItem('iphone_compare', JSON.stringify(items));
+      render(items.map(i=>i.id));
+    } catch {}
+  }
+
+  /* ─── Main render ─── */
+  function render(ids) {
+    const wrap = document.getElementById('cmp-wrap');
+    const valid = ids.filter(id=>DB[id]);
+
+    if (valid.length < 2) {
+      wrap.innerHTML=`
+        <div class="empty-state">
+          <i class="fa-solid fa-code-compare"></i>
+          <h2>Cần ít nhất 2 sản phẩm</h2>
+          <p>Quay lại và chọn thêm sản phẩm để so sánh</p>
+          <a href="../index.html#sanPham" class="btn-back">
+            <i class="fa-solid fa-arrow-left"></i> Xem sản phẩm
+          </a>
+        </div>`;
+      return;
+    }
+
+    const prods = valid.map(id=>({id,...DB[id]}));
+    const hasSlot = prods.length < 3;
+    const cols = prods.length + (hasSlot ? 1 : 0) + 1; // +1 label col
+
+    /* Build "best" map */
+    const bestMap = {};
+    GROUPS.forEach(g=>g.keys.forEach(key=>{
+      const nums = prods.map(p=>parseNum(p.specs[key])).filter(n=>!isNaN(n));
+      if (!nums.length) return;
+      if (BEST_HIGH[key]) bestMap[key]=Math.max(...nums);
+      if (BEST_LOW[key])  bestMap[key]=Math.min(...nums);
+    }));
+
+    let html = `<div class="tbl-wrap"><table>
+      <thead><tr>
+        <td style="width:160px">
+          <div style="font-size:13px;color:#888;font-weight:700;display:flex;align-items:center;gap:7px">
+            <i class="fa-solid fa-code-compare" style="color:#fac031"></i>
+            So sánh ${prods.length} sản phẩm
+          </div>
+        </td>
+        ${prods.map(p=>`
+          <td>
+            <div class="prod-col">
+              <img src="${p.image}" alt="${p.name}"
+                onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22110%22 height=%22110%22><rect fill=%22%23eee%22 width=%22110%22 height=%22110%22/></svg>'">
+              <div class="pname">${p.name}</div>
+              <div class="p-old">${p.oldPrice.toLocaleString('vi-VN')} ₫</div>
+              <div class="pprice">${p.price.toLocaleString('vi-VN')} ₫</div>
+              <div class="pacts">
+                <button class="btn-add" onclick="addToCart('${p.id}')">
+                  <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ
+                </button>
+                <button class="btn-rm" onclick="removeFromCompare('${p.id}')" title="Xóa khỏi so sánh">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+          </td>`).join('')}
+        ${hasSlot?`<td><a href="../index.html#sanPham" class="add-slot-inner"><i class="fa-solid fa-plus"></i><span>Thêm sản phẩm</span></a></td>`:''}
+      </tr></thead>
+      <tbody>`;
+
+    GROUPS.forEach(group=>{
+      html+=`<tr class="sec-row"><td colspan="${cols}">${group.label}</td></tr>`;
+      group.keys.forEach(key=>{
+        html+=`<tr><td>${key}</td>`;
+        prods.forEach(p=>{
+          const val=p.specs[key]||'—';
+          const num=parseNum(val);
+          const isBest = bestMap[key]!==undefined && !isNaN(num) && num===bestMap[key];
+          html+=`<td class="${isBest?'best':''}">
+            ${val}
+            ${isBest?'<span class="badge-best">Tốt nhất</span>':''}
+          </td>`;
+        });
+        if(hasSlot) html+=`<td></td>`;
+        html+=`</tr>`;
+      });
+    });
+
+    html+=`</tbody></table></div>`;
+    wrap.innerHTML=html;
+  }
+
+  /* ─── Init ─── */
+  (function(){
+    const params = new URLSearchParams(window.location.search);
+    const urlIds = params.get('ids');
+    let ids=[];
+    if(urlIds) {
+      ids=urlIds.split(',').filter(Boolean);
+    } else {
+      try { ids=(JSON.parse(localStorage.getItem('iphone_compare'))||[]).map(i=>i.id); }
+      catch {}
+    }
+    render(ids);
+  })();
+</script>
+</body>
+</html>

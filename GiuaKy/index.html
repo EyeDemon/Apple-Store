@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iPhone Store</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+  <style>
+    /* ── Flash Sale Banner ── */
+    .sale-banner {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      padding: 20px;
+    }
+    .sale-banner-inner {
+      max-width: 1000px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: center;
+      gap: 20px; flex-wrap: wrap;
+    }
+    .sale-fire { font-size: 32px; animation: bounce 0.9s infinite alternate; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+    .sale-text strong { color: #fac031; font-size: 20px; font-weight: 900; display: block; }
+    .sale-text span { color: #aaa; font-size: 13px; }
+    .sale-countdown { display: flex; align-items: center; gap: 8px; }
+    .countdown-box {
+      background: rgba(250,192,49,.12); border: 2px solid #fac031;
+      border-radius: 8px; padding: 8px 14px; text-align: center; min-width: 58px;
+    }
+    .countdown-box span { font-size: 26px; font-weight: 900; color: #fac031; display: block; line-height: 1; }
+    .countdown-box small { font-size: 10px; color: #aaa; text-transform: uppercase; }
+    .countdown-sep { font-size: 26px; font-weight: 900; color: #fac031; margin-bottom: 12px; }
+    .sale-cta {
+      padding: 11px 26px; background: #fac031; color: #000;
+      text-decoration: none; border-radius: 8px; font-weight: 900;
+      font-size: 14px; transition: all .2s; white-space: nowrap;
+      box-shadow: 0 4px 15px rgba(250,192,49,.4);
+    }
+    .sale-cta:hover { background: #e0a800; transform: scale(1.05); }
+
+    /* ── Product Controls (Filter + Sort) ── */
+    .product-controls {
+      display: flex; justify-content: space-between; align-items: center;
+      max-width: 1200px; margin: 0 auto 24px; flex-wrap: wrap; gap: 12px;
+      padding: 0 20px;
+    }
+    .product-filter-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 8px 18px; background: #fff; border: 2px solid #eee;
+      border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600;
+      transition: all .2s; display: flex; align-items: center; gap: 6px;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: #fac031; border-color: #fac031; color: #fff;
+    }
+    .sort-select {
+      padding: 9px 14px; border: 2px solid #eee; border-radius: 8px;
+      font-size: 13px; cursor: pointer; outline: none; background: #fff;
+      transition: border .2s;
+    }
+    .sort-select:focus { border-color: #fac031; }
+    .product.hidden { display: none !important; }
+
+    /* ── Compare button ── */
+    .btn-compare {
+      flex-shrink: 0 !important; background: #fff !important;
+      color: #ccc !important; border: 1px solid #e0e0e0 !important;
+      font-size: 14px !important; padding: 8px 10px !important;
+      border-radius: 5px !important; cursor: pointer; transition: all .2s;
+    }
+    .btn-compare:hover, .btn-compare.active {
+      color: #fac031 !important; border-color: #fac031 !important;
+      background: #fff8ec !important;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- Search Overlay -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-container">
+    <i class="fa-solid fa-magnifying-glass search-icon-inner"></i>
+    <input type="text" id="search-input" placeholder="Tìm kiếm sản phẩm..." oninput="handleSearch(this.value)" autocomplete="off">
+    <button class="search-close-btn" onclick="closeSearch()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="search-results" id="search-results"></div>
+</div>
+
+<!-- Cart Sidebar -->
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-header">
+    <h3><i class="fa-solid fa-cart-shopping"></i> Giỏ Hàng (<span id="cart-count">0</span>)</h3>
+    <button class="cart-close-btn" onclick="closeCart()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty"><i class="fa-solid fa-cart-shopping"></i><p>Giỏ hàng trống</p></div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total"><span>Tổng cộng:</span><strong id="cart-total-price">0 ₫</strong></div>
+    <button class="cart-checkout-btn"
+      onclick="if(Cart.getTotalCount()>0){window.location.href='pages/checkout.html'}else{showToast('Giỏ hàng đang trống!','info')}">
+      <i class="fa-solid fa-credit-card"></i> Thanh Toán
+    </button>
+    <button class="cart-clear-btn"
+      onclick="if(confirm('Xóa toàn bộ giỏ hàng?')){localStorage.removeItem('iphone_cart');Cart.updateBadge();renderCartItems();}">
+      Xóa tất cả
+    </button>
+  </div>
+</div>
+
+<button id="back-to-top" title="Lên đầu trang"><i class="fa-solid fa-chevron-up"></i></button>
+
+<!-- ───────────── TRANG CHỦ ───────────── -->
+<section id="trangChu">
+  <nav>
+    <div class="logo">
+      <img src="image/ui/logo.png" onclick="window.scrollTo({top:0,behavior:'smooth'})" alt="Logo">
+    </div>
+    <button class="hamburger" id="hamburger-btn" onclick="toggleMobileMenu()">
+      <span></span><span></span><span></span>
+    </button>
+    <ul id="main-nav-ul">
+      <li><a href="#trangChu"  onclick="closeMobileMenu()">Trang Chủ</a></li>
+      <li><a href="#gioiThieu" onclick="closeMobileMenu()">Giới Thiệu</a></li>
+      <li><a href="#dichVu"    onclick="closeMobileMenu()">Dịch Vụ</a></li>
+      <li><a href="#sanPham"   onclick="closeMobileMenu()">Sản Phẩm</a></li>
+      <li><a href="#tinTuc"    onclick="closeMobileMenu()">Tin Tức</a></li>
+      <li><a href="#lienHe"    onclick="closeMobileMenu()">Liên Hệ</a></li>
+    </ul>
+    <div class="icon">
+      <span class="icon-wrapper" onclick="openSearch()" title="Tìm kiếm">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </span>
+      <span class="icon-wrapper" onclick="openWishlistPage()" title="Yêu thích">
+        <i class="fa-solid fa-heart"></i>
+        <span class="badge" id="wishlist-badge" style="display:none">0</span>
+      </span>
+      <span class="icon-wrapper" onclick="openCart()" title="Giỏ hàng">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="badge" id="cart-badge" style="display:none">0</span>
+      </span>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="men_text">
+        <h1>Mua Ngay<span>iPhone 15</span><br>Ngay Trong Hôm Nay</h1>
+    </div>
+    
+    <div class="main_image" id="banner-slider">
+        <div class="mySlides fade" style="display: block;">
+            <img src="image/banners/bannerslide2.png" alt="iPhone 15 Banner 2">
+        </div>
+        <div class="mySlides fade">
+            <img src="image/banners/bannerslide1.png" alt="iPhone 15 Banner 1">
+        </div>
+        <div class="mySlides fade">
+            <img src="image/banners/bannerslide3.png" alt="iPhone 15 Banner 3">
+        </div>
+        <div class="mySlides fade">
+            <img src="image/banners/bannerslide4.png" alt="iPhone 15 Banner 4">
+        </div>
+
+        <a class="prev" onclick="plusSlides(-1)"><i class="fa-solid fa-chevron-left"></i></a>
+        <a class="next" onclick="plusSlides(1)"><i class="fa-solid fa-chevron-right"></i></a>
+    </div>
+  </div>
+
+  <div class="main_btn">
+    <a href="#sanPham">Mua Ngay</a>
+    <i class="fa-solid fa-angle-right"></i>
+  </div>
+</section>
+
+<div class="about" id="gioiThieu">
+  <div class="about_main">
+    <div class="about_text">
+      <h1><span>Giới Thiệu</span>Về Chúng Tôi</h1>
+      <h3>Sứ Mệnh</h3>
+      <p>Trở thành điểm đến về giải pháp tài chính đáng tin cậy nhất của khách hàng nhờ sự thân thiện,
+        thấu hiểu và chia sẻ trên từng chặng đường của khách hàng thông qua hệ thống giải pháp
+        sản phẩm dịch vụ toàn diện và đặc thù đem lại giá trị cho từng nhu cầu nhỏ nhất của khách hàng.</p>
+      <h3>Tầm Nhìn</h3>
+      <p>Tầm nhìn tới năm 2035, Chúng tôi sẽ trở thành hệ thống bán lẻ hiện đại trong Top đầu của khu vực.</p>
+      <h3>Giá Trị Cốt Lõi</h3>
+      <p>Chúng tôi suy nghĩ và hành động xuất phát từ triết lý lấy TÂM làm gốc.</p>
+    </div>
+  </div>
+</div> <div class="review" id="danhGia">
+  <div class="review_box">
+    
+    <div class="review_card">
+      <div class="review_profile"><img src="image/avatar-trang-4.jpg"></div>
+      <div class="review_text">
+        <h2 class="name">Phi Vân</h2>
+        <div class="review_icon">
+          <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+          <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+          <i class="fa-solid fa-star-half-stroke"></i>
+        </div>
+        <div class="review_social">
+          <i class="fa-brands fa-facebook-f"></i><i class="fa-brands fa-instagram"></i>
+          <i class="fa-brands fa-twitter"></i><i class="fa-brands fa-linkedin-in"></i>
+        </div>
+        <p>Developer</p>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<!-- ───────────── DỊCH VỤ ───────────── -->
+<div class="dichVu" id="dichVu">
+  <h1>Danh Sách<span>Dịch Vụ</span></h1>
+  <div class="dichVu_image_box">
+    <div class="dichVu_image">
+      <img src="image/dichvu.png">
+      <h3>Bảo hành</h3>
+      <p>Dịch vụ gia hạn bảo hành Apple Care+ cho iPhone 15</p>
+      <a href="pages/services/chitietdichvu1.html" class="dichVu_btn">Tham Gia Ngay</a>
+    </div>
+    <div class="dichVu_image">
+      <img src="image/dichvu.png">
+      <h3>Nâng cấp</h3>
+      <p>Dịch vụ AppleCare+ cho Beats</p>
+      <a href="pages/services/chitietdichvu2.html" class="dichVu_btn">Tham Gia Ngay</a>
+    </div>
+    <div class="dichVu_image">
+      <img src="image/dichvu.png">
+      <h3>Sửa chữa</h3>
+      <p>Dịch vụ AppleCare+ cho AirPods Pro</p>
+      <a href="pages/services/chitietdichvu3.html" class="dichVu_btn">Tham Gia Ngay</a>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────── FLASH SALE BANNER ───────────── -->
+<div class="sale-banner" id="sale-banner">
+  <div class="sale-banner-inner">
+    <div class="sale-fire">🔥</div>
+    <div class="sale-text">
+      <strong>FLASH SALE</strong>
+      <span>Ưu đãi kết thúc sau:</span>
+    </div>
+    <div class="sale-countdown">
+      <div class="countdown-box"><span id="cd-h">00</span><small>Giờ</small></div>
+      <div class="countdown-sep">:</div>
+      <div class="countdown-box"><span id="cd-m">00</span><small>Phút</small></div>
+      <div class="countdown-sep">:</div>
+      <div class="countdown-box"><span id="cd-s">00</span><small>Giây</small></div>
+    </div>
+    <a href="#sanPham" class="sale-cta">Mua ngay →</a>
+  </div>
+</div>
+
+<!-- ───────────── SẢN PHẨM ───────────── -->
+<section id="sanPham" class="product-section">
+  <h1><span>Sản Phẩm</span> - iPhone 15 Series</h1>
+
+  <!-- Bộ lọc & Sắp xếp -->
+  <div class="product-controls">
+    <div class="product-filter-btns">
+      <button class="filter-btn active" onclick="filterProds('all', this)">
+        <i class="fa-solid fa-border-all"></i> Tất cả
+      </button>
+      <button class="filter-btn" onclick="filterProds('pro', this)">
+        <i class="fa-solid fa-star"></i> Pro Series
+      </button>
+      <button class="filter-btn" onclick="filterProds('standard', this)">
+        <i class="fa-regular fa-star"></i> Standard
+      </button>
+    </div>
+    <select class="sort-select" onchange="sortProds(this.value)">
+      <option value="default">Sắp xếp mặc định</option>
+      <option value="price-asc">Giá: Thấp → Cao</option>
+      <option value="price-desc">Giá: Cao → Thấp</option>
+      <option value="name-az">Tên: A → Z</option>
+    </select>
+  </div>
+
+  <div class="product-row">
+
+    <!-- iPhone 15 Pro Max -->
+    <div class="product" data-type="pro" data-price="29490000" data-name="iPhone 15 Pro Max">
+      <img src="image/iphone15procolor.png" alt="iPhone 15 Pro Max">
+      <a href="pages/products/chitietsp15prm.html"><h3>iPhone 15 Pro Max</h3></a>
+      <p class="old-price">Giá: 34.990.000 VNĐ</p>
+      <p class="new-price">Còn: 29.490.000 VNĐ</p>
+      <div class="product-actions">
+        <button class="btn-wishlist" title="Yêu thích"
+          onclick="toggleWishlist(this,'iphone15promax','iPhone 15 Pro Max',29490000,'image/iphone15procolor.png')">
+          <i class="fa-regular fa-heart"></i>
+        </button>
+        <button onclick="quickAddToCart('iphone15promax','iPhone 15 Pro Max',29490000,'image/iphone15procolor.png')">
+          <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ
+        </button>
+        <button class="btn-compare" title="So sánh"
+          onclick="toggleCompare(this,'iphone15promax','iPhone 15 Pro Max',29490000,'image/iphone15procolor.png')">
+          <i class="fa-solid fa-code-compare"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- iPhone 15 Pro -->
+    <div class="product" data-type="pro" data-price="24990000" data-name="iPhone 15 Pro">
+      <img src="image/iphone15procolor.png" alt="iPhone 15 Pro">
+      <a href="pages/products/chitietsp15pro.html"><h3>iPhone 15 Pro</h3></a>
+      <p class="old-price">Giá: 28.990.000 VNĐ</p>
+      <p class="new-price">Còn: 24.990.000 VNĐ</p>
+      <div class="product-actions">
+        <button class="btn-wishlist" title="Yêu thích"
+          onclick="toggleWishlist(this,'iphone15pro','iPhone 15 Pro',24990000,'image/iphone15procolor.png')">
+          <i class="fa-regular fa-heart"></i>
+        </button>
+        <button onclick="quickAddToCart('iphone15pro','iPhone 15 Pro',24990000,'image/iphone15procolor.png')">
+          <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ
+        </button>
+        <button class="btn-compare" title="So sánh"
+          onclick="toggleCompare(this,'iphone15pro','iPhone 15 Pro',24990000,'image/iphone15procolor.png')">
+          <i class="fa-solid fa-code-compare"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- iPhone 15 Plus -->
+    <div class="product" data-type="standard" data-price="20990000" data-name="iPhone 15 Plus">
+      <img src="image/iphone15pluscolor.jpg" alt="iPhone 15 Plus">
+      <a href="pages/products/chitietsp15plus.html"><h3>iPhone 15 Plus</h3></a>
+      <p class="old-price">Giá: 24.990.000 VNĐ</p>
+      <p class="new-price">Còn: 20.990.000 VNĐ</p>
+      <div class="product-actions">
+        <button class="btn-wishlist" title="Yêu thích"
+          onclick="toggleWishlist(this,'iphone15plus','iPhone 15 Plus',20990000,'image/iphone15pluscolor.jpg')">
+          <i class="fa-regular fa-heart"></i>
+        </button>
+        <button onclick="quickAddToCart('iphone15plus','iPhone 15 Plus',20990000,'image/iphone15pluscolor.jpg')">
+          <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ
+        </button>
+        <button class="btn-compare" title="So sánh"
+          onclick="toggleCompare(this,'iphone15plus','iPhone 15 Plus',20990000,'image/iphone15pluscolor.jpg')">
+          <i class="fa-solid fa-code-compare"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- iPhone 15 -->
+    <div class="product" data-type="standard" data-price="18990000" data-name="iPhone 15">
+      <img src="image/iphone15color.jpg" alt="iPhone 15">
+      <a href="pages/products/chitietsp15.html"><h3>iPhone 15</h3></a>
+      <p class="old-price">Giá: 22.990.000 VNĐ</p>
+      <p class="new-price">Còn: 18.990.000 VNĐ</p>
+      <div class="product-actions">
+        <button class="btn-wishlist" title="Yêu thích"
+          onclick="toggleWishlist(this,'iphone15','iPhone 15',18990000,'image/iphone15color.jpg')">
+          <i class="fa-regular fa-heart"></i>
+        </button>
+        <button onclick="quickAddToCart('iphone15','iPhone 15',18990000,'image/iphone15color.jpg')">
+          <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ
+        </button>
+        <button class="btn-compare" title="So sánh"
+          onclick="toggleCompare(this,'iphone15','iPhone 15',18990000,'image/iphone15color.jpg')">
+          <i class="fa-solid fa-code-compare"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ───────────── TIN TỨC ───────────── -->
+<div class="team" id="tinTuc">
+  <h1>Tìm Hiểu<span>Tin Tức</span></h1>
+  <div class="team_box">
+    <div class="profile">
+      <img src="image/tintuc1.png">
+      <div class="info">
+        <h2 class="name">Xem thêm</h2>
+        <p class="bio">iPhone 17 Air mỏng thế nào khi đặt cạnh iPhone 16e</p>
+        <div class="team_icon">
+          <i class="fa-brands fa-facebook-f"></i>
+          <i class="fa-brands fa-twitter"></i>
+          <i class="fa-brands fa-instagram"></i>
+        </div>
+      </div>
+    </div>
+    <div class="profile">
+      <img src="image/dichvu2.png">
+      <div class="info">
+        <h2 class="name">Xem Thêm</h2>
+        <p class="bio">Giá iPhone có thể tăng gấp ba nếu sản xuất tại Mỹ</p>
+        <div class="team_icon">
+          <i class="fa-brands fa-facebook-f"></i>
+          <i class="fa-brands fa-twitter"></i>
+          <i class="fa-brands fa-instagram"></i>
+        </div>
+      </div>
+    </div>
+    <div class="profile">
+      <img src="image/tintuc3.png">
+      <div class="info">
+        <h2 class="name">Xem Thêm</h2>
+        <p class="bio">Apple mất 640 tỷ vốn hóa vì thuế của ông Trump</p>
+        <div class="team_icon">
+          <i class="fa-brands fa-facebook-f"></i>
+          <i class="fa-brands fa-twitter"></i>
+          <i class="fa-brands fa-instagram"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────── LIÊN HỆ ───────────── -->
+<footer id="lienHe" class="contact">
+  <div class="contact_info">
+    <h2>Liên hệ với chúng tôi</h2>
+    <p><i class="fa-solid fa-phone"></i> 0123 456 789</p>
+    <p><i class="fa-solid fa-envelope"></i> support@example.com</p>
+    <p><i class="fa-solid fa-location-dot"></i> 123 Đường ABC, Quận XYZ, TP.HCM</p>
+  </div>
+  <div class="contact_social">
+    <a href="#"><i class="fa-brands fa-facebook"></i></a>
+    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+    <a href="#"><i class="fa-brands fa-twitter"></i></a>
+  </div>
+  <p class="copyright">&copy; 2025 Công ty TNHH ABC. All rights reserved.</p>
+</footer>
+
+<!-- ───────────── SCRIPTS ───────────── -->
+<script src="assets/js/cart.js"></script>
+<script>
+  /* ── Dữ liệu tìm kiếm ── */
+  const products = [
+    { name: 'iPhone 15 Pro Max', url: 'pages/products/chitietsp15prm.html', price: '29.490.000 ₫', img: 'image/iphone15procolor.png' },
+    { name: 'iPhone 15 Pro',     url: 'pages/products/chitietsp15pro.html',  price: '24.990.000 ₫', img: 'image/iphone15procolor.png' },
+    { name: 'iPhone 15 Plus',    url: 'pages/products/chitietsp15plus.html', price: '20.990.000 ₫', img: 'image/iphone15pluscolor.jpg' },
+    { name: 'iPhone 15',         url: 'pages/products/chitietsp15.html',     price: '18.990.000 ₫', img: 'image/iphone15color.jpg' },
+    { name: 'Bảo hành AppleCare+ iPhone 15', url: 'pages/services/chitietdichvu1.html', price: '2.000.000 ₫', img: 'image/dichvu.png' },
+    { name: 'AppleCare+ cho Beats',           url: 'pages/services/chitietdichvu2.html', price: '2.000.000 ₫', img: 'image/dichvu.png' },
+    { name: 'AppleCare+ cho AirPods',         url: 'pages/services/chitietdichvu3.html', price: '2.000.000 ₫', img: 'image/dichvu.png' },
+  ];
+
+  /* ── DOMContentLoaded: khởi tạo trạng thái ── */
+  document.addEventListener('DOMContentLoaded', () => {
+    /* Khởi tạo badge wishlist & cart từ localStorage */
+    Wishlist.updateBadge();
+    Cart.updateBadge();
+    Compare.updateBar();
+
+    /* Khôi phục trạng thái nút Wishlist */
+    document.querySelectorAll('.btn-wishlist').forEach(btn => {
+      const match = btn.getAttribute('onclick').match(/'([^']+)'/);
+      if (match && Wishlist.isInWishlist(match[1])) {
+        btn.querySelector('i').className = 'fa-solid fa-heart';
+        btn.classList.add('active');
+      }
+    });
+
+    /* Khôi phục trạng thái nút Compare */
+    document.querySelectorAll('.btn-compare').forEach(btn => {
+      const match = btn.getAttribute('onclick').match(/'([^']+)'/);
+      if (match && Compare.isInCompare(match[1])) {
+        btn.classList.add('active');
+      }
+    });
+
+    /* Khởi động đồng hồ Flash Sale */
+    startCountdown();
+    
+    /* Khởi động Banner Slideshow */
+    showSlidesAuto();
+  });
+
+  /* ── Banner Slideshow ── */
+  let slideIndex = 0;
+  let slideTimer;
+
+  function plusSlides(n) {
+    clearTimeout(slideTimer); // Dừng tự động lướt khi người dùng tự bấm
+    slideIndex += n;
+    showSlidesManual();
+  }
+
+  function showSlidesManual() {
+    let slides = document.getElementsByClassName("mySlides");
+    if (!slides.length) return; // Bỏ qua nếu trang không có banner
+
+    if (slideIndex > slides.length) { slideIndex = 1; }
+    if (slideIndex < 1) { slideIndex = slides.length; }
+    
+    for (let i = 0; i < slides.length; i++) {
+      slides[i].style.display = "none";
+    }
+    
+    slides[slideIndex - 1].style.display = "block";
+    slideTimer = setTimeout(showSlidesAuto, 4000);
+  }
+
+  function showSlidesAuto() {
+    let slides = document.getElementsByClassName("mySlides");
+    if (!slides.length) return; // Bỏ qua nếu trang không có banner
+
+    for (let i = 0; i < slides.length; i++) {
+      slides[i].style.display = "none";
+    }
+    
+    slideIndex++;
+    if (slideIndex > slides.length) { slideIndex = 1; }
+    
+    slides[slideIndex - 1].style.display = "block";
+    slideTimer = setTimeout(showSlidesAuto, 4000);
+  }
+
+  /* ── Wishlist ── */
+  function toggleWishlist(btn, id, name, price, img) {
+    const added = Wishlist.toggle({ id, name, price, image: img });
+    btn.querySelector('i').className = added ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+    btn.classList.toggle('active', added);
+    showToast(
+      added ? `Đã thêm "${name}" vào yêu thích!` : `Đã xóa "${name}" khỏi yêu thích`,
+      added ? 'wishlist' : 'info'
+    );
+  }
+
+  /* ── Quick Add to Cart ── */
+  function quickAddToCart(id, name, price, img) {
+    Cart.addItem({ id, name, price, image: img, storage: '128GB', color: '' });
+    showToast(`Đã thêm "${name}" vào giỏ hàng!`, 'success');
+  }
+
+  /* ── Compare ── */
+  function toggleCompare(btn, id, name, price, img) {
+    const result = Compare.toggle({ id, name, price, image: img });
+    if (result === null) return; // đã đầy 3 sản phẩm
+    btn.classList.toggle('active', result);
+    showToast(
+      result ? `Đã thêm "${name}" vào danh sách so sánh!` : `Đã xóa "${name}" khỏi so sánh`,
+      result ? 'compare' : 'info'
+    );
+  }
+
+  /* ── Mở trang Yêu thích trong sidebar ── */
+  function openWishlistPage() {
+    const items = Wishlist.getItems();
+    if (!items.length) { showToast('Danh sách yêu thích trống!', 'info'); return; }
+
+    const sidebar   = document.getElementById('cart-sidebar');
+    const header    = sidebar?.querySelector('.cart-header h3');
+    const container = document.getElementById('cart-items');
+    const footer    = sidebar?.querySelector('.cart-footer');
+    if (!sidebar) return;
+
+    if (header) header.innerHTML = `<i class="fa-solid fa-heart"></i> Yêu Thích (${items.length})`;
+    if (footer) footer.style.display = 'none';
+
+    const urlMap = {
+      iphone15promax: 'pages/products/chitietsp15prm.html',
+      iphone15pro   : 'pages/products/chitietsp15pro.html',
+      iphone15plus  : 'pages/products/chitietsp15plus.html',
+      iphone15      : 'pages/products/chitietsp15.html',
+    };
+
+    container.innerHTML = items.map(item => `
+      <div class="cart-item">
+        <div class="cart-item-img"><img src="${item.image}" alt="${item.name}"></div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">${item.price.toLocaleString('vi-VN')} ₫</div>
+          <a href="${urlMap[item.id] || '#'}"
+            style="display:inline-block;margin-top:8px;padding:4px 12px;background:#fac031;
+                   color:#fff;text-decoration:none;border-radius:4px;font-size:12px;font-weight:600;">
+            Xem sản phẩm
+          </a>
+        </div>
+      </div>`).join('');
+
+    sidebar.classList.add('open');
+    document.getElementById('cart-overlay')?.classList.add('show');
+    document.body.style.overflow = 'hidden';
+
+    const closeBtn = sidebar.querySelector('.cart-close-btn');
+    closeBtn.onclick = () => {
+      closeCart();
+      if (header) header.innerHTML = `<i class="fa-solid fa-cart-shopping"></i> Giỏ Hàng (<span id="cart-count">${Cart.getTotalCount()}</span>)`;
+      if (footer) footer.style.display = '';
+      closeBtn.onclick = closeCart;
+      renderCartItems();
+    };
+  }
+
+  /* ── Mobile menu ── */
+  function closeMobileMenu() {
+    document.getElementById('main-nav-ul')?.classList.remove('mobile-open');
+    document.getElementById('hamburger-btn')?.classList.remove('active');
+  }
+
+  /* ── Filter sản phẩm ── */
+  function filterProds(type, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.product').forEach(card => {
+      const match = type === 'all' || card.dataset.type === type;
+      card.classList.toggle('hidden', !match);
+    });
+  }
+
+  /* ── Sort sản phẩm ── */
+  function sortProds(val) {
+    const row   = document.querySelector('.product-row');
+    if (!row) return;
+    const cards = [...document.querySelectorAll('.product')];
+    if (val === 'price-asc')  cards.sort((a, b) => +a.dataset.price - +b.dataset.price);
+    if (val === 'price-desc') cards.sort((a, b) => +b.dataset.price - +a.dataset.price);
+    if (val === 'name-az')    cards.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name, 'vi'));
+    cards.forEach(c => row.appendChild(c));
+  }
+
+  /* ── Flash Sale Countdown ── */
+  function startCountdown() {
+    const KEY = 'flash_sale_end';
+    let end = parseInt(localStorage.getItem(KEY));
+    if (!end || end < Date.now()) {
+      end = Date.now() + 23 * 3600000 + 59 * 60000; // ~24 giờ
+      localStorage.setItem(KEY, end);
+    }
+    const pad = n => String(n).padStart(2, '0');
+    function tick() {
+      const diff = end - Date.now();
+      if (diff <= 0) { document.getElementById('sale-banner')?.remove(); return; }
+      document.getElementById('cd-h').textContent = pad(Math.floor(diff / 3600000));
+      document.getElementById('cd-m').textContent = pad(Math.floor((diff % 3600000) / 60000));
+      document.getElementById('cd-s').textContent = pad(Math.floor((diff % 60000) / 1000));
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+</script>
+</body>
+</html>

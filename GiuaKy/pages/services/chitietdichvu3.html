@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AppleCare+ cho Beats - Chi Tiết Dịch Vụ</title>
+  <link rel="stylesheet" href="../../assets/css/service-detail.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+</head>
+<body>
+
+<div id="toast-container"></div>
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-header">
+    <h3><i class="fa-solid fa-cart-shopping"></i> Giỏ Hàng (<span id="cart-count">0</span>)</h3>
+    <button class="cart-close-btn" onclick="closeCart()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty"><i class="fa-solid fa-cart-shopping"></i><p>Giỏ hàng trống</p></div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total"><span>Tổng cộng:</span><strong id="cart-total-price">0 ₫</strong></div>
+    <button class="cart-checkout-btn"
+      onclick="if(Cart.getTotalCount()>0){location.href='../checkout.html'}else{showToast('Giỏ hàng trống!','info')}">
+      <i class="fa-solid fa-credit-card"></i> Thanh Toán
+    </button>
+    <button class="cart-clear-btn"
+      onclick="if(confirm('Xóa toàn bộ?')){localStorage.removeItem('iphone_cart');Cart.updateBadge();renderCartItems();}">
+      Xóa tất cả
+    </button>
+  </div>
+</div>
+<button id="back-to-top" title="Lên đầu trang"><i class="fa-solid fa-chevron-up"></i></button>
+
+<section>
+  <nav>
+    <div class="logo">
+      <img src="../../image/ui/logo.png" alt="Logo" onclick="location.href='../../index.html'">
+    </div>
+    <button class="hamburger" id="hamburger-btn" onclick="toggleMobileMenu()">
+      <span></span><span></span><span></span>
+    </button>
+    <ul id="nav-ul">
+      <li><a href="../../index.html#trangChu">Trang Chủ</a></li>
+      <li><a href="../../index.html#gioiThieu">Giới Thiệu</a></li>
+      <li><a href="../../index.html#dichVu">Dịch Vụ</a></li>
+      <li><a href="../../index.html#sanPham">Sản Phẩm</a></li>
+      <li><a href="../../index.html#tinTuc">Tin Tức</a></li>
+      <li><a href="../../index.html#lienHe">Liên Hệ</a></li>
+    </ul>
+    <div class="icon">
+      <span class="icon-wrapper" onclick="openCart()" title="Giỏ hàng">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="badge" id="cart-badge" style="display:none">0</span>
+      </span>
+    </div>
+  </nav>
+</section>
+
+<a href="../../index.html#dichVu" class="back-link">
+  <i class="fa-solid fa-arrow-left"></i> Quay lại dịch vụ
+</a>
+
+<div class="service-hero">
+  <div class="service-hero-content">
+    <div class="service-icon-big"><i class="fa-solid fa-headphones"></i></div>
+    <h1>AppleCare+ cho Beats</h1>
+    <p>Bảo vệ toàn diện cho tai nghe Beats của bạn</p>
+    <div class="service-price-hero">
+      <span class="price-tag">2.000.000 ₫</span>
+      <span class="price-note">/ 1 năm</span>
+    </div>
+  </div>
+</div>
+
+<div class="service-container">
+  <div class="service-main">
+
+    <div class="service-banner">
+      <img src="../../image/dichvu1.png" alt="AppleCare+ Beats">
+    </div>
+
+    <div class="service-section">
+      <h2><i class="fa-solid fa-circle-check"></i> Dịch vụ bao gồm</h2>
+      <ul class="service-list">
+        <li><i class="fa-solid fa-check"></i> Bảo hành mở rộng <strong>1 năm</strong> sau hết hạn bảo hành gốc</li>
+        <li><i class="fa-solid fa-check"></i> Sửa chữa hư hỏng do tai nạn (tối đa 2 lần/năm)</li>
+        <li><i class="fa-solid fa-check"></i> Hỗ trợ kỹ thuật 24/7 qua điện thoại và chat</li>
+        <li><i class="fa-solid fa-check"></i> Thay thế linh kiện bằng phụ tùng chính hãng</li>
+        <li><i class="fa-solid fa-check"></i> Đổi máy mới nếu không thể sửa chữa</li>
+        <li><i class="fa-solid fa-check"></i> Bảo vệ ngấm nước và va đập</li>
+      </ul>
+    </div>
+
+    <div class="service-section">
+      <h2><i class="fa-solid fa-headphones"></i> Thiết bị được hỗ trợ</h2>
+      <div class="device-grid">
+        <div class="device-card text-only">
+          <i class="fa-solid fa-headphones" style="font-size:48px;color:#fac031"></i>
+          <span>Beats Studio Pro</span>
+        </div>
+        <div class="device-card text-only">
+          <i class="fa-solid fa-headphones" style="font-size:48px;color:#fac031"></i>
+          <span>Beats Fit Pro</span>
+        </div>
+        <div class="device-card text-only">
+          <i class="fa-solid fa-headphones" style="font-size:48px;color:#fac031"></i>
+          <span>Beats Studio Buds+</span>
+        </div>
+        <div class="device-card text-only">
+          <i class="fa-solid fa-headphones" style="font-size:48px;color:#fac031"></i>
+          <span>Beats Flex</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="service-section">
+      <h2><i class="fa-solid fa-circle-question"></i> Câu hỏi thường gặp</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            AppleCare+ cho Beats khác gì bảo hành thường? <i class="fa-solid fa-chevron-down"></i>
+          </div>
+          <div class="faq-a">Bảo hành thường chỉ bao gồm lỗi nhà sản xuất. AppleCare+ còn bao gồm hư hỏng do tai nạn như vỡ, ngấm nước với phí sửa chữa ưu đãi.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            Tôi có thể hủy dịch vụ không? <i class="fa-solid fa-chevron-down"></i>
+          </div>
+          <div class="faq-a">Bạn có thể hủy trong vòng <strong>30 ngày</strong> để được hoàn tiền đầy đủ, hoặc hoàn tiền tỷ lệ sau 30 ngày.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            Làm thế nào để yêu cầu sửa chữa? <i class="fa-solid fa-chevron-down"></i>
+          </div>
+          <div class="faq-a">Mang thiết bị đến cửa hàng của chúng tôi hoặc gọi hotline <strong>0123 456 789</strong>. Chúng tôi sẽ hỗ trợ đặt lịch sửa chữa ngay.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="service-sidebar">
+    <div class="register-card">
+      <h3><i class="fa-solid fa-headphones"></i> Đăng Ký Ngay</h3>
+      <div class="register-price">2.000.000 ₫</div>
+      <div class="register-price-note">Bảo vệ Beats của bạn 1 năm</div>
+      <button class="register-btn" onclick="addToCart()">
+        <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ hàng
+      </button>
+      <button class="register-btn-outline" onclick="addToCartAndCheckout()">
+        <i class="fa-solid fa-bolt"></i> Đăng ký ngay
+      </button>
+      <ul class="register-perks">
+        <li><i class="fa-solid fa-check"></i> Kích hoạt ngay sau thanh toán</li>
+        <li><i class="fa-solid fa-check"></i> Hoàn tiền trong 30 ngày</li>
+        <li><i class="fa-solid fa-check"></i> Hỗ trợ 24/7</li>
+      </ul>
+    </div>
+    <div class="contact-card">
+      <h3><i class="fa-solid fa-headset"></i> Hỗ trợ</h3>
+      <p><i class="fa-solid fa-phone"></i> <a href="tel:0123456789">0123 456 789</a></p>
+      <p><i class="fa-solid fa-envelope"></i> support@example.com</p>
+      <p><i class="fa-solid fa-clock"></i> Thứ 2–CN: 8:00 – 21:00</p>
+    </div>
+  </div>
+</div>
+
+<script src="../../assets/js/cart.js"></script>
+<script>
+  const SVC = { id:'applecare-beats', name:'AppleCare+ cho Beats', price:2000000, image:'../../image/dichvu1.png' };
+  function addToCart() {
+    Cart.addItem({ ...SVC, storage:'', color:'' });
+    showToast('Đã thêm dịch vụ vào giỏ hàng!', 'success');
+  }
+  function addToCartAndCheckout() {
+    Cart.addItem({ ...SVC, storage:'', color:'' });
+    location.href = '../checkout.html';
+  }
+  function toggleFaq(el) {
+    const ans = el.nextElementSibling;
+    const open = ans.style.display === 'block';
+    document.querySelectorAll('.faq-a').forEach(a => a.style.display = 'none');
+    document.querySelectorAll('.faq-q i').forEach(i => i.style.transform = '');
+    if (!open) { ans.style.display = 'block'; el.querySelector('i').style.transform = 'rotate(180deg)'; }
+  }
+  function toggleMobileMenu() {
+    document.getElementById('nav-ul')?.classList.toggle('mobile-open');
+    document.getElementById('hamburger-btn')?.classList.toggle('active');
+  }
+</script>
+</body>
+</html>

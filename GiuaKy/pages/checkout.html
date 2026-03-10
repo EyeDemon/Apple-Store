@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thanh Toán - iPhone Store</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+  <style>
+    /* ── Reset ── */
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+    html { scroll-behavior:smooth; }
+    body { background:#f2f2f2; }
+
+    /* ── Toast ── */
+    #toast-container { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:10px; }
+    .toast { display:flex; align-items:center; gap:10px; background:#222; color:#fff; padding:12px 18px; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,.25); transform:translateX(120%); opacity:0; transition:all .3s; font-size:14px; min-width:220px; }
+    .toast.show { transform:translateX(0); opacity:1; }
+    .toast-success { border-left:4px solid #4caf50; } .toast-success i { color:#4caf50; }
+    .toast-error   { border-left:4px solid #e53935; } .toast-error   i { color:#e53935; }
+    .toast-info    { border-left:4px solid #fac031; } .toast-info    i { color:#fac031; }
+
+    /* ── Nav ── */
+    nav {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 28px; background:#fff;
+      box-shadow:0 2px 10px rgba(0,0,0,.08);
+      position:sticky; top:0; z-index:200;
+    }
+    nav .logo img { width:88px; margin:8px 0; cursor:pointer; }
+    nav .nav-center { font-size:17px; font-weight:700; color:#333; display:flex; align-items:center; gap:8px; }
+    nav .nav-center i { color:#fac031; }
+    nav .nav-ssl { font-size:12px; color:#4caf50; display:flex; align-items:center; gap:5px; }
+
+    /* ── Steps ── */
+    .steps-wrap { display:flex; justify-content:center; padding:26px 16px 0; }
+    .steps { display:flex; align-items:center; gap:0; width:100%; max-width:520px; }
+    .step { display:flex; align-items:center; gap:7px; }
+    .step-num {
+      width:32px; height:32px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:13px; font-weight:700;
+      border:2px solid #ddd; color:#bbb; flex-shrink:0; transition:all .3s;
+    }
+    .step.done .step-num  { background:#4caf50; border-color:#4caf50; color:#fff; }
+    .step.active .step-num{ background:#fac031; border-color:#fac031; color:#fff; }
+    .step-label { font-size:13px; color:#bbb; font-weight:600; transition:color .3s; }
+    .step.done .step-label, .step.active .step-label { color:#333; }
+    .step-line { flex:1; height:2px; background:#eee; margin:0 6px; transition:background .3s; }
+    .step-line.done { background:#4caf50; }
+
+    /* ── Layout ── */
+    .layout { max-width:1100px; margin:24px auto 60px; padding:0 20px; display:grid; grid-template-columns:1fr 370px; gap:24px; }
+
+    /* ── Card ── */
+    .card { background:#fff; border-radius:14px; box-shadow:0 2px 14px rgba(0,0,0,.07); overflow:hidden; margin-bottom:16px; }
+    .card-head { background:linear-gradient(135deg,#fac031,#f0a500); color:#fff; padding:16px 22px; display:flex; align-items:center; gap:10px; }
+    .card-head h2 { font-size:15px; font-weight:700; }
+    .card-body { padding:22px; }
+
+    /* ── Form elements ── */
+    .frow { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .fg { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+    .fg label { font-size:13px; font-weight:600; color:#555; }
+    .fg label .req { color:#e53935; }
+    .fg input, .fg select, .fg textarea {
+      padding:10px 13px; border:2px solid #e8e8e8; border-radius:8px;
+      font-size:14px; outline:none; background:#fafafa;
+      transition:border .2s, box-shadow .2s;
+    }
+    .fg input:focus, .fg select:focus, .fg textarea:focus {
+      border-color:#fac031; box-shadow:0 0 0 3px rgba(250,192,49,.12); background:#fff;
+    }
+    .fg .err { font-size:11px; color:#e53935; display:none; margin-top:2px; }
+    .fg.has-error input, .fg.has-error select { border-color:#e53935; }
+    .fg.has-error .err { display:block; }
+
+    /* ── Section title ── */
+    .sec-title { font-size:14px; font-weight:700; color:#333; margin-bottom:14px; padding-bottom:8px; border-bottom:2px solid #f5f5f5; display:flex; align-items:center; gap:7px; }
+    .sec-title i { color:#fac031; }
+
+    /* ── Shipping options ── */
+    .ship-opts { display:flex; flex-direction:column; gap:10px; }
+    .ship-opt {
+      display:flex; align-items:center; gap:12px;
+      border:2px solid #eee; border-radius:10px; padding:13px 16px;
+      cursor:pointer; transition:all .2s;
+    }
+    .ship-opt:hover, .ship-opt.sel { border-color:#fac031; background:#fff8ec; }
+    .ship-opt input[type=radio] { accent-color:#fac031; width:16px; height:16px; flex-shrink:0; }
+    .ship-info { flex:1; }
+    .ship-info strong { font-size:14px; color:#333; display:block; }
+    .ship-info small { font-size:12px; color:#888; }
+    .ship-price { font-weight:800; font-size:14px; color:#fac031; }
+
+    /* ── Payment methods ── */
+    .pay-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+    .pay-opt {
+      border:2px solid #eee; border-radius:10px; padding:13px;
+      cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:10px;
+    }
+    .pay-opt:hover, .pay-opt.sel { border-color:#fac031; background:#fff8ec; }
+    .pay-opt input[type=radio] { accent-color:#fac031; width:15px; height:15px; flex-shrink:0; }
+    .pay-icon { font-size:20px; color:#fac031; width:24px; text-align:center; }
+    .pay-info strong { font-size:13px; display:block; color:#333; }
+    .pay-info small { font-size:11px; color:#888; }
+    #card-wrap { display:none; margin-top:12px; padding:14px; background:#f9f9f9; border-radius:8px; border:1px solid #eee; }
+    .card-row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+    /* ── Voucher ── */
+    .voucher-row { display:flex; gap:10px; }
+    .voucher-row input { flex:1; }
+    .voucher-btn { padding:0 18px; background:#fac031; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:13px; transition:background .2s; white-space:nowrap; }
+    .voucher-btn:hover { background:#e0a800; }
+    .voucher-ok { font-size:13px; color:#4caf50; margin-top:7px; display:none; align-items:center; gap:6px; }
+
+    /* ── Submit ── */
+    .submit-wrap { padding:18px 22px; background:#fafafa; border-top:1px solid #f0f0f0; }
+    .submit-btn {
+      width:100%; padding:15px; border:none; border-radius:10px; cursor:pointer;
+      background:linear-gradient(135deg,#fac031,#f0a500); color:#fff;
+      font-size:16px; font-weight:800; display:flex; align-items:center;
+      justify-content:center; gap:10px;
+      transition:all .3s; box-shadow:0 4px 14px rgba(250,192,49,.4);
+    }
+    .submit-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 6px 20px rgba(250,192,49,.5); }
+    .submit-btn.loading { opacity:.75; cursor:not-allowed; }
+    .terms { text-align:center; font-size:12px; color:#999; margin-top:9px; }
+    .terms a { color:#fac031; text-decoration:none; }
+
+    /* ── Summary (right column) ── */
+    .summary-wrap { position:sticky; top:90px; }
+    .sum-header { background:linear-gradient(135deg,#222,#444); color:#fff; padding:16px 20px; font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; border-radius:14px 14px 0 0; }
+    .sum-header i { color:#fac031; }
+    .sum-items { padding:14px; max-height:320px; overflow-y:auto; }
+    .sum-item { display:flex; gap:11px; align-items:flex-start; padding:10px 0; border-bottom:1px solid #f0f0f0; }
+    .sum-item:last-child { border-bottom:none; }
+    .sum-img { width:54px; height:54px; flex-shrink:0; border-radius:8px; border:1px solid #eee; object-fit:cover; }
+    .sum-name { font-size:13px; font-weight:600; color:#222; margin-bottom:2px; }
+    .sum-variant { font-size:11px; color:#888; }
+    .sum-qty { font-size:11px; color:#888; }
+    .sum-price { font-size:13px; color:#fac031; font-weight:700; margin-top:3px; }
+    .divider { height:1px; background:#f0f0f0; margin:0 14px; }
+    .sum-totals { padding:14px 16px; }
+    .sum-row { display:flex; justify-content:space-between; font-size:14px; color:#555; margin-bottom:9px; }
+    .sum-row.discount { color:#4caf50; }
+    .sum-row.total { font-size:17px; font-weight:800; color:#222; border-top:2px solid #f0f0f0; padding-top:11px; margin-top:4px; }
+    .sum-row.total span:last-child { color:#fac031; font-size:19px; }
+    .sum-note { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 14px; margin:0 14px 14px; font-size:12px; color:#166534; display:flex; gap:7px; }
+    .cart-empty-sum { text-align:center; padding:36px 16px; color:#bbb; }
+    .cart-empty-sum i { font-size:40px; margin-bottom:10px; display:block; }
+
+    /* ── Success modal ── */
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:3000; display:none; align-items:center; justify-content:center; }
+    .modal-bg.show { display:flex; }
+    .modal-box { background:#fff; border-radius:20px; padding:46px 38px; text-align:center; max-width:400px; width:90%; animation:popIn .4s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes popIn { from{transform:scale(.7);opacity:0} to{transform:scale(1);opacity:1} }
+    .modal-icon { font-size:68px; color:#4caf50; margin-bottom:18px; }
+    .modal-box h2 { font-size:22px; color:#222; margin-bottom:9px; }
+    .modal-box p { color:#666; font-size:14px; line-height:1.6; margin-bottom:6px; }
+    .modal-order { font-size:13px; color:#999; margin-bottom:22px; }
+    .modal-order strong { color:#fac031; font-size:15px; }
+    .modal-actions { display:flex; gap:10px; justify-content:center; }
+    .btn-home { padding:11px 22px; background:#fac031; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:14px; text-decoration:none; }
+    .btn-track { padding:11px 18px; background:#fff; color:#333; border:2px solid #ddd; border-radius:8px; cursor:pointer; font-weight:700; font-size:14px; }
+    .btn-track:hover { border-color:#fac031; color:#fac031; }
+
+    /* ── Responsive ── */
+    @media(max-width:900px) {
+      .layout { grid-template-columns:1fr; }
+      .summary-wrap { position:static; }
+      .frow { grid-template-columns:1fr; }
+      .pay-grid { grid-template-columns:1fr; }
+    }
+    @media(max-width:480px) {
+      .step-label { display:none; }
+      nav { padding:0 14px; }
+    }
+  </style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- Success Modal -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal-box">
+    <div class="modal-icon"><i class="fa-solid fa-circle-check"></i></div>
+    <h2>Đặt hàng thành công! 🎉</h2>
+    <p>Cảm ơn bạn đã tin tưởng <strong>iPhone Store</strong>.<br>
+      Chúng tôi sẽ xác nhận đơn hàng trong vòng <strong>30 phút</strong>.</p>
+    <p class="modal-order">Mã đơn hàng: <strong id="order-id-text">#IS-000000</strong></p>
+    <div class="modal-actions">
+      <a href="../index.html" class="btn-home"><i class="fa-solid fa-house"></i> Trang chủ</a>
+      <button class="btn-track" onclick="showToast('Tính năng đang phát triển!','info')">
+        <i class="fa-solid fa-truck"></i> Theo dõi đơn
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Nav -->
+<nav>
+  <div class="logo">
+    <img src="../image/logo.png" alt="Logo"
+      onerror="this.style.display='none'"
+      onclick="location.href='../index.html'">
+  </div>
+  <div class="nav-center"><i class="fa-solid fa-lock"></i> Thanh Toán An Toàn</div>
+  <div class="nav-ssl"><i class="fa-solid fa-shield-halved"></i> SSL Bảo mật</div>
+</nav>
+
+<!-- Steps -->
+<div class="steps-wrap">
+  <div class="steps">
+    <div class="step done" id="s1">
+      <div class="step-num"><i class="fa-solid fa-check"></i></div>
+      <div class="step-label">Giỏ hàng</div>
+    </div>
+    <div class="step-line done"></div>
+    <div class="step active" id="s2">
+      <div class="step-num">2</div>
+      <div class="step-label">Thông tin</div>
+    </div>
+    <div class="step-line" id="line23"></div>
+    <div class="step" id="s3">
+      <div class="step-num">3</div>
+      <div class="step-label">Hoàn tất</div>
+    </div>
+  </div>
+</div>
+
+<!-- Main layout -->
+<div class="layout">
+
+  <!-- LEFT -->
+  <div>
+    <!-- Thông tin khách hàng -->
+    <div class="card">
+      <div class="card-head">
+        <i class="fa-solid fa-address-card"></i>
+        <h2>Thông Tin Giao Hàng</h2>
+      </div>
+      <div class="card-body">
+
+        <div class="sec-title"><i class="fa-solid fa-user"></i> Khách hàng</div>
+        <div class="frow">
+          <div class="fg" id="fg-name">
+            <label>Họ và tên <span class="req">*</span></label>
+            <input type="text" id="f-name" placeholder="Nguyễn Văn A" oninput="vld('name')">
+            <div class="err">Vui lòng nhập họ tên (tối thiểu 2 ký tự)</div>
+          </div>
+          <div class="fg" id="fg-phone">
+            <label>Số điện thoại <span class="req">*</span></label>
+            <input type="tel" id="f-phone" placeholder="0912 345 678" oninput="vld('phone')">
+            <div class="err">Số điện thoại không hợp lệ</div>
+          </div>
+        </div>
+        <div class="fg" id="fg-email">
+          <label>Email <span class="req">*</span></label>
+          <input type="email" id="f-email" placeholder="example@email.com" oninput="vld('email')">
+          <div class="err">Email không hợp lệ</div>
+        </div>
+
+        <div class="sec-title" style="margin-top:20px"><i class="fa-solid fa-location-dot"></i> Địa chỉ</div>
+        <div class="frow">
+          <div class="fg" id="fg-province">
+            <label>Tỉnh / Thành phố <span class="req">*</span></label>
+            <select id="f-province" onchange="vld('province')">
+              <option value="">-- Chọn tỉnh/TP --</option>
+              <option>TP. Hồ Chí Minh</option><option>Hà Nội</option>
+              <option>Đà Nẵng</option><option>Cần Thơ</option>
+              <option>Hải Phòng</option><option>Biên Hòa</option>
+              <option>Nha Trang</option><option>Huế</option>
+              <option>Vũng Tàu</option><option>Đà Lạt</option>
+              <option>Tỉnh / Thành khác</option>
+            </select>
+            <div class="err">Vui lòng chọn tỉnh/TP</div>
+          </div>
+          <div class="fg">
+            <label>Quận / Huyện</label>
+            <input type="text" id="f-district" placeholder="Quận 1">
+          </div>
+        </div>
+        <div class="fg" id="fg-address">
+          <label>Địa chỉ cụ thể <span class="req">*</span></label>
+          <input type="text" id="f-address" placeholder="Số nhà, tên đường, phường/xã" oninput="vld('address')">
+          <div class="err">Vui lòng nhập địa chỉ (tối thiểu 5 ký tự)</div>
+        </div>
+        <div class="fg">
+          <label>Ghi chú (tùy chọn)</label>
+          <textarea id="f-note" rows="2" placeholder="Giao giờ hành chính, gọi trước khi giao..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vận chuyển -->
+    <div class="card">
+      <div class="card-head"><i class="fa-solid fa-truck"></i><h2>Phương Thức Vận Chuyển</h2></div>
+      <div class="card-body">
+        <div class="ship-opts">
+          <label class="ship-opt sel" onclick="pickShip(this,0)">
+            <input type="radio" name="ship" checked>
+            <div class="ship-info">
+              <strong>Giao hàng tiêu chuẩn</strong>
+              <small>3 – 5 ngày làm việc</small>
+            </div>
+            <span class="ship-price">Miễn phí</span>
+          </label>
+          <label class="ship-opt" onclick="pickShip(this,30000)">
+            <input type="radio" name="ship">
+            <div class="ship-info">
+              <strong>Giao hàng nhanh</strong>
+              <small>1 – 2 ngày làm việc</small>
+            </div>
+            <span class="ship-price">30.000 ₫</span>
+          </label>
+          <label class="ship-opt" onclick="pickShip(this,60000)">
+            <input type="radio" name="ship">
+            <div class="ship-info">
+              <strong>Giao hàng hỏa tốc</strong>
+              <small>2 – 4 giờ (nội thành)</small>
+            </div>
+            <span class="ship-price">60.000 ₫</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thanh toán -->
+    <div class="card">
+      <div class="card-head"><i class="fa-solid fa-credit-card"></i><h2>Phương Thức Thanh Toán</h2></div>
+      <div class="card-body">
+        <div class="pay-grid">
+          <label class="pay-opt sel" onclick="pickPay(this,'cod')">
+            <input type="radio" name="pay" checked>
+            <i class="fa-solid fa-money-bill-wave pay-icon"></i>
+            <div class="pay-info">
+              <strong>Tiền mặt (COD)</strong>
+              <small>Trả khi nhận hàng</small>
+            </div>
+          </label>
+          <label class="pay-opt" onclick="pickPay(this,'bank')">
+            <input type="radio" name="pay">
+            <i class="fa-solid fa-building-columns pay-icon"></i>
+            <div class="pay-info">
+              <strong>Chuyển khoản</strong>
+              <small>MB Bank, Vietcombank...</small>
+            </div>
+          </label>
+          <label class="pay-opt" onclick="pickPay(this,'card')">
+            <input type="radio" name="pay">
+            <i class="fa-brands fa-cc-visa pay-icon" style="font-size:22px"></i>
+            <div class="pay-info">
+              <strong>Thẻ Visa / Master</strong>
+              <small>Trả góp 0%</small>
+            </div>
+          </label>
+          <label class="pay-opt" onclick="pickPay(this,'momo')">
+            <input type="radio" name="pay">
+            <i class="fa-solid fa-mobile-screen pay-icon" style="color:#ae2070"></i>
+            <div class="pay-info">
+              <strong>MoMo / ZaloPay</strong>
+              <small>Ví điện tử</small>
+            </div>
+          </label>
+        </div>
+        <!-- Card details -->
+        <div id="card-wrap">
+          <div class="fg">
+            <label>Số thẻ</label>
+            <input type="text" id="f-cardnum" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)">
+          </div>
+          <div class="card-row2">
+            <div class="fg">
+              <label>Hết hạn</label>
+              <input type="text" id="f-exp" placeholder="MM/YY" maxlength="5" oninput="fmtExp(this)">
+            </div>
+            <div class="fg">
+              <label>CVV</label>
+              <input type="password" id="f-cvv" placeholder="•••" maxlength="4">
+            </div>
+          </div>
+          <div class="fg">
+            <label>Tên chủ thẻ</label>
+            <input type="text" id="f-cname" placeholder="NGUYEN VAN A" style="text-transform:uppercase">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voucher -->
+    <div class="card">
+      <div class="card-head"><i class="fa-solid fa-tag"></i><h2>Mã Giảm Giá</h2></div>
+      <div class="card-body">
+        <div class="voucher-row">
+          <input type="text" id="f-voucher" placeholder="Nhập mã voucher — thử: IPHONE10, SAVE500K" style="text-transform:uppercase">
+          <button class="voucher-btn" onclick="applyVoucher()">Áp dụng</button>
+        </div>
+        <div class="voucher-ok" id="voucher-ok"></div>
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button class="submit-btn" id="sub-btn" onclick="submitOrder()">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Đặt Hàng Ngay</span>
+      </button>
+      <div class="terms">Bằng cách đặt hàng, bạn đồng ý với
+        <a href="#">Điều khoản dịch vụ</a> và <a href="#">Chính sách bảo mật</a></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Summary -->
+  <div class="summary-wrap">
+    <div class="card" style="margin-bottom:0;border-radius:14px">
+      <div class="sum-header"><i class="fa-solid fa-receipt"></i> Đơn hàng của bạn</div>
+      <div class="sum-items" id="sum-items">
+        <div class="cart-empty-sum"><i class="fa-solid fa-cart-shopping"></i><p>Giỏ hàng trống</p></div>
+      </div>
+      <div class="divider"></div>
+      <div class="sum-totals">
+        <div class="sum-row"><span>Tạm tính</span><span id="sub-total">0 ₫</span></div>
+        <div class="sum-row"><span>Phí vận chuyển</span><span id="ship-fee">Miễn phí</span></div>
+        <div class="sum-row discount" id="disc-row" style="display:none">
+          <span><i class="fa-solid fa-tag"></i> Giảm giá</span>
+          <span id="disc-amt">0 ₫</span>
+        </div>
+        <div class="sum-row total">
+          <span>Tổng cộng</span>
+          <span id="grand-total">0 ₫</span>
+        </div>
+      </div>
+      <div class="sum-note">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>Giá đã bao gồm VAT. Đổi trả miễn phí 7 ngày nếu lỗi nhà sản xuất.</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /layout -->
+
+<script>
+  /* ── State ── */
+  let cartItems = [];
+  let shipFee = 0;
+  let discAmt = 0;
+
+  const VOUCHERS = {
+    'IPHONE10' : { type:'pct', val:10,     label:'Giảm 10%' },
+    'SAVE500K' : { type:'fix', val:500000, label:'Giảm 500.000₫' },
+    'NEWUSER'  : { type:'fix', val:200000, label:'Giảm 200.000₫' },
+    'VIP30'    : { type:'pct', val:30,     label:'Giảm 30%' },
+  };
+
+  /* ── Toast ── */
+  function showToast(msg, type='info') {
+    const c = document.getElementById('toast-container');
+    const icons = { success:'fa-check-circle', info:'fa-circle-info', error:'fa-circle-xmark' };
+    const t = document.createElement('div');
+    t.className = `toast toast-${type}`;
+    t.innerHTML = `<i class="fa-solid ${icons[type]||icons.info}"></i><span>${msg}</span>`;
+    c.appendChild(t);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+    setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),350); },3000);
+  }
+
+  /* ── Load & render ── */
+  function loadCart() {
+    try { cartItems = JSON.parse(localStorage.getItem('iphone_cart'))||[]; }
+    catch { cartItems=[]; }
+    renderSummary();
+  }
+
+  function subTotal() { return cartItems.reduce((s,i)=>s+i.price*(i.qty||1),0); }
+  function grandTotal() { return Math.max(0, subTotal()+shipFee-discAmt); }
+
+  function renderSummary() {
+    const el = document.getElementById('sum-items');
+    if (!el) return;
+    if (!cartItems.length) {
+      el.innerHTML='<div class="cart-empty-sum"><i class="fa-solid fa-cart-shopping"></i><p>Giỏ hàng trống</p></div>';
+    } else {
+      el.innerHTML = cartItems.map(it=>`
+        <div class="sum-item">
+          <img class="sum-img" src="${it.image}" alt="${it.name}"
+            onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2254%22 height=%2254%22><rect fill=%22%23eee%22 width=%2254%22 height=%2254%22/></svg>'">
+          <div style="flex:1">
+            <div class="sum-name">${it.name}</div>
+            ${it.storage||it.color?`<div class="sum-variant">${[it.storage,it.color].filter(Boolean).join(' · ')}</div>`:''}
+            <div class="sum-qty">Số lượng: ${it.qty||1}</div>
+            <div class="sum-price">${(it.price*(it.qty||1)).toLocaleString('vi-VN')} ₫</div>
+          </div>
+        </div>`).join('');
+    }
+    updateTotals();
+  }
+
+  function updateTotals() {
+    const sub = subTotal();
+    document.getElementById('sub-total').textContent  = sub.toLocaleString('vi-VN')+' ₫';
+    document.getElementById('ship-fee').textContent   = shipFee===0?'Miễn phí':shipFee.toLocaleString('vi-VN')+' ₫';
+    document.getElementById('grand-total').textContent= grandTotal().toLocaleString('vi-VN')+' ₫';
+    const dr = document.getElementById('disc-row');
+    if (discAmt>0) {
+      dr.style.display='flex';
+      document.getElementById('disc-amt').textContent='-'+discAmt.toLocaleString('vi-VN')+' ₫';
+    } else dr.style.display='none';
+  }
+
+  /* ── Shipping ── */
+  function pickShip(el, fee) {
+    document.querySelectorAll('.ship-opt').forEach(o=>o.classList.remove('sel'));
+    el.classList.add('sel');
+    shipFee=fee; updateTotals();
+  }
+
+  /* ── Payment ── */
+  function pickPay(el, method) {
+    document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('sel'));
+    el.classList.add('sel');
+    document.getElementById('card-wrap').style.display = method==='card'?'block':'none';
+  }
+
+  /* ── Voucher ── */
+  function applyVoucher() {
+    const code = document.getElementById('f-voucher').value.toUpperCase().trim();
+    const v = VOUCHERS[code];
+    if (!v) { showToast('Mã giảm giá không hợp lệ!','error'); return; }
+    const sub = subTotal();
+    discAmt = v.type==='pct' ? Math.round(sub*v.val/100) : Math.min(v.val,sub);
+    const ok = document.getElementById('voucher-ok');
+    ok.style.display='flex';
+    ok.innerHTML=`<i class="fa-solid fa-circle-check" style="color:#4caf50"></i> ${v.label} — Tiết kiệm ${discAmt.toLocaleString('vi-VN')} ₫`;
+    updateTotals();
+    showToast(`Áp dụng "${code}" thành công!`,'success');
+  }
+
+  /* ── Card format ── */
+  function fmtCard(i) {
+    let v=i.value.replace(/\D/g,'').slice(0,16);
+    i.value=v.match(/.{1,4}/g)?.join(' ')||v;
+  }
+  function fmtExp(i) {
+    let v=i.value.replace(/\D/g,'').slice(0,4);
+    if(v.length>=2) v=v.slice(0,2)+'/'+v.slice(2);
+    i.value=v;
+  }
+
+  /* ── Validation ── */
+  function vld(field) {
+    const rules = {
+      name    : ()=> document.getElementById('f-name').value.trim().length>=2,
+      phone   : ()=> /^(0|\+84)[3-9]\d{8}$/.test(document.getElementById('f-phone').value.replace(/\s/g,'')),
+      email   : ()=> /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('f-email').value),
+      province: ()=> document.getElementById('f-province').value!=='',
+      address : ()=> document.getElementById('f-address').value.trim().length>=5,
+    };
+    const fg=document.getElementById('fg-'+field);
+    if(!fg) return true;
+    const ok=rules[field]?.()??true;
+    fg.classList.toggle('has-error',!ok);
+    return ok;
+  }
+
+  function vldAll() {
+    return ['name','phone','email','province','address'].map(f=>vld(f)).every(Boolean);
+  }
+
+  /* ── Submit ── */
+  function submitOrder() {
+    if (!cartItems.length) { showToast('Giỏ hàng đang trống!','error'); return; }
+    if (!vldAll()) { showToast('Vui lòng điền đầy đủ thông tin!','error'); return; }
+
+    const btn = document.getElementById('sub-btn');
+    btn.classList.add('loading');
+    btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+
+    setTimeout(()=>{
+      const oid='#IS-'+Date.now().toString().slice(-6);
+      document.getElementById('order-id-text').textContent=oid;
+      localStorage.removeItem('iphone_cart');
+
+      // Update steps
+      document.getElementById('s2').classList.remove('active');
+      document.getElementById('s2').classList.add('done');
+      document.getElementById('s2').querySelector('.step-num').innerHTML='<i class="fa-solid fa-check"></i>';
+      document.getElementById('line23').classList.add('done');
+      document.getElementById('s3').classList.add('active');
+
+      document.getElementById('modal-bg').classList.add('show');
+      btn.classList.remove('loading');
+      btn.innerHTML='<i class="fa-solid fa-shield-halved"></i><span>Đặt Hàng Ngay</span>';
+    }, 2000);
+  }
+
+  /* ── Init ── */
+  loadCart();
+</script>
+</body>
+</html>

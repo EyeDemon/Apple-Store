@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iPhone 15 - Chi Tiết Sản Phẩm</title>
+  <link rel="stylesheet" href="../../assets/css/product-detail.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+</head>
+<body>
+
+<div id="toast-container"></div>
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-header">
+    <h3><i class="fa-solid fa-cart-shopping"></i> Giỏ Hàng (<span id="cart-count">0</span>)</h3>
+    <button class="cart-close-btn" onclick="closeCart()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty"><i class="fa-solid fa-cart-shopping"></i><p>Giỏ hàng trống</p></div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total"><span>Tổng cộng:</span><strong id="cart-total-price">0 ₫</strong></div>
+    <button class="cart-checkout-btn"
+      onclick="if(Cart.getTotalCount()>0){location.href='../checkout.html'}else{showToast('Giỏ hàng trống!','info')}">
+      <i class="fa-solid fa-credit-card"></i> Thanh Toán
+    </button>
+    <button class="cart-clear-btn"
+      onclick="if(confirm('Xóa toàn bộ?')){localStorage.removeItem('iphone_cart');Cart.updateBadge();renderCartItems();}">
+      Xóa tất cả
+    </button>
+  </div>
+</div>
+<button id="back-to-top" title="Lên đầu trang"><i class="fa-solid fa-chevron-up"></i></button>
+
+<section>
+  <nav>
+    <div class="logo">
+      <img src="../../image/ui/logo.png" alt="Logo" onclick="location.href='../../index.html'">
+    </div>
+    <button class="hamburger" id="hamburger-btn" onclick="toggleMobileMenu()">
+      <span></span><span></span><span></span>
+    </button>
+    <ul id="nav-ul">
+      <li><a href="../../index.html#trangChu">Trang Chủ</a></li>
+      <li><a href="../../index.html#gioiThieu">Giới Thiệu</a></li>
+      <li><a href="../../index.html#dichVu">Dịch Vụ</a></li>
+      <li><a href="../../index.html#sanPham">Sản Phẩm</a></li>
+      <li><a href="../../index.html#tinTuc">Tin Tức</a></li>
+      <li><a href="../../index.html#lienHe">Liên Hệ</a></li>
+    </ul>
+    <div class="icon">
+      <span class="icon-wrapper" onclick="openCart()" title="Giỏ hàng">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="badge" id="cart-badge" style="display:none">0</span>
+      </span>
+    </div>
+  </nav>
+</section>
+
+<a href="../../index.html#sanPham" class="back-link">
+  <i class="fa-solid fa-arrow-left"></i> Quay lại sản phẩm
+</a>
+
+<div class="product-all" style="align-items: flex-start;">
+  <div class="product-images" style="padding: 20px;">
+    <img src="../../image/dichvu1.png" alt="Dịch Vụ Bảo Hành Apple" style="width: 100%; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+    
+    <div style="background: #f9f9f9; padding: 20px; border-radius: 8px;">
+      <h3 style="margin-bottom: 15px; color: #333;"><i class="fa-brands fa-apple"></i> Quy Trình Bảo Hành</h3>
+      <ul style="text-align: left; line-height: 1.8; color: #555; list-style: none; padding-left: 0;">
+        <li><i class="fa-solid fa-1" style="color: #0071e3; margin-right: 8px;"></i> Chọn thiết bị Apple cần bảo hành.</li>
+        <li><i class="fa-solid fa-2" style="color: #0071e3; margin-right: 8px;"></i> Cung cấp số Serial/IMEI & mô tả lỗi.</li>
+        <li><i class="fa-solid fa-3" style="color: #0071e3; margin-right: 8px;"></i> Gửi yêu cầu & Nhận lịch hẹn.</li>
+        <li><i class="fa-solid fa-4" style="color: #0071e3; margin-right: 8px;"></i> Kỹ thuật viên kiểm tra & Xử lý.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="product-info">
+    <h1>Trung Tâm Bảo Hành Apple</h1>
+    <p style="color: #666; margin-bottom: 25px; line-height: 1.5;">
+      Dịch vụ tiếp nhận và hỗ trợ xử lý sự cố chuyên biệt cho các dòng sản phẩm chính hãng của Apple.
+    </p>
+
+    <div class="warranty-form">
+      
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label style="font-weight: bold; display: block; margin-bottom: 10px;">1. Chọn dòng thiết bị (*)</label>
+        <div class="options" style="margin-bottom: 0;">
+          <div class="option" style="gap: 10px; flex-wrap: wrap;">
+            <button class="storage-btn active" data-type="iPhone" onclick="selectType(this)">iPhone</button>
+            <button class="storage-btn" data-type="iPad" onclick="selectType(this)">iPad</button>
+            <button class="storage-btn" data-type="Mac" onclick="selectType(this)">Mac</button>
+            <button class="storage-btn" data-type="Apple Watch" onclick="selectType(this)">Watch</button>
+            <button class="storage-btn" data-type="AirPods" onclick="selectType(this)">AirPods</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label style="font-weight: bold; display: block; margin-bottom: 10px;">2. Số Serial hoặc IMEI (*)</label>
+        <input type="text" id="serial-input" placeholder="Ví dụ: C02CG1234567 hoặc 358123456789012" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 5px; outline: none;">
+      </div>
+
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label style="font-weight: bold; display: block; margin-bottom: 10px;">3. Tên máy / Model (*)</label>
+        <input type="text" id="model-input" placeholder="Ví dụ: iPhone 15 Pro Max, MacBook Air M2..." style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 5px; outline: none;">
+      </div>
+
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label style="font-weight: bold; display: block; margin-bottom: 10px;">4. Mô tả tình trạng lỗi (*)</label>
+        <textarea id="issue-desc" rows="4" placeholder="Máy bị vỡ màn hình, sạc không vào pin, hay lỗi phần mềm..." style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 5px; outline: none;"></textarea>
+      </div>
+
+      <div class="action-buttons" style="margin-top: 25px;">
+        <button class="buy-now" style="width: 100%; justify-content: center; background: #000; border: none; padding: 15px; font-size: 16px;" onclick="submitServiceRequest()">
+          <i class="fa-brands fa-apple"></i> Gửi Yêu Cầu Bảo Hành
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="recently-viewed-section" style="max-width:1100px;margin:0 auto;padding:0 20px 40px"></div>
+
+<script src="../../assets/js/cart.js"></script>
+<script>
+  let selectedDeviceType = 'iPhone'; // Mặc định là iPhone
+
+  // Xử lý khi click chọn Dòng thiết bị
+  function selectType(btn) {
+    document.querySelectorAll('.storage-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedDeviceType = btn.dataset.type;
+  }
+
+  // Xử lý gửi yêu cầu dịch vụ
+  function submitServiceRequest() {
+    const serial = document.getElementById('serial-input').value.trim();
+    const model = document.getElementById('model-input').value.trim();
+    const issue = document.getElementById('issue-desc').value.trim();
+
+    // Kiểm tra khách đã nhập đủ thông tin chưa
+    if (!serial) {
+      alert('Vui lòng nhập số Serial hoặc IMEI thiết bị Apple của bạn!');
+      document.getElementById('serial-input').focus();
+      return;
+    }
+    if (!model) {
+      alert('Vui lòng nhập tên dòng máy bạn đang sử dụng (VD: iPhone 15)!');
+      document.getElementById('model-input').focus();
+      return;
+    }
+    if (!issue) {
+      alert('Vui lòng mô tả tình trạng lỗi của máy!');
+      document.getElementById('issue-desc').focus();
+      return;
+    }
+
+    // Hiển thị thông báo thành công
+    const ticketNumber = 'APL' + Math.floor(Math.random() * 1000000);
+    alert(`ĐÃ TIẾP NHẬN YÊU CẦU!\n\nThiết bị: ${selectedDeviceType}\nDòng máy: ${model}\nSerial/IMEI: ${serial}\nLỗi: ${issue}\n\nMã phiếu hẹn: ${ticketNumber}\nChúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất để hỗ trợ.`);
+    
+    // Reset form
+    document.getElementById('serial-input').value = '';
+    document.getElementById('model-input').value = '';
+    document.getElementById('issue-desc').value = '';
+  }
+
+  // Toggle menu mobile
+  function toggleMobileMenu() {
+    document.getElementById('nav-ul')?.classList.toggle('mobile-open');
+    document.getElementById('hamburger-btn')?.classList.toggle('active');
+  }
+</script>
+</body>
+</html>
